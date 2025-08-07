@@ -1,0 +1,222 @@
+{
+  "name": "Content Repurposer Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AnzFxpSETvHPQEZZEncKJjfUcdlanlb3o2KroZlF-Y4/edit?resourcekey=&gid=86664844#gid=86664844",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 86664844,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AnzFxpSETvHPQEZZEncKJjfUcdlanlb3o2KroZlF-Y4/edit#gid=86664844"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "11b97d00-a1a4-4325-9fae-f782f00c05eb",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "eX2h15qbkDdXbYpA",
+          "name": "Google Sheets Trigger account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df1d96d6-fd6c-46fe-98f6-4cf4f56f7cf0",
+              "name": "content",
+              "value": "={{ $json['Paste your blog post or video transcript here '] }}",
+              "type": "string"
+            },
+            {
+              "id": "966dbd51-4c5b-4c21-93d5-a670c040249f",
+              "name": "email",
+              "value": "={{ $json['Your email address '] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ed3e5b95-978c-4a3d-add0-a944a6ae9b1b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a content repurposing assistant. Given a blog post or transcript, repurpose it for the following platforms:\n\n1. LinkedIn post – professional tone, short paragraphs, strong hook\n2. Twitter – short tweet or a short thread\n3. Newsletter – brief, engaging snippet suitable for email\n\nRespond in the following JSON format:\n{\n  \"linkedinPost\": \"...\",\n  \"twitterPost\": \"...\",\n  \"newsletterSnippet\": \"...\"\n}\n\nHere is the content:\n{{ $json.content }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c17ac8b7-69ff-42e4-9078-cc3f380ebe62",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        224
+      ],
+      "id": "a824aca2-f7b3-4bf3-b73c-503d87e55116",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BrorAjaby87F5a6C",
+          "name": "Thileepan-OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').all().last().json['Your email address '] }}",
+        "subject": "🎉 Your Repurposed Content is Ready!",
+        "message": "=<p>Hi there! 👋</p>  <p>Here’s your repurposed content for three platforms:</p>  <p><strong>🔹 LinkedIn Post:</strong><br> {{ $json.linkedinPost }}</p>  <p><strong>🔹 Twitter Post:</strong><br> {{ $json.twitterPost }}</p>  <p><strong>🔹 Newsletter Snippet:</strong><br> {{ $json.newsletterSnippet }}</p>  <p>Thanks for using <strong>Content Repurposer Agent</strong>! 🚀</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "d4df6d7e-be1e-4c87-a380-c8b85c2d1017",
+      "name": "Send a message",
+      "webhookId": "073913f3-49dc-49e5-ac0d-d8fee530925e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "p8PoylxmTN9xmZLQ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = JSON.parse($json.output);\nreturn {\n  json: {\n    ...parsed,\n    email: $json.email  // keep email for Gmail node\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "d1bac9f4-50c7-4e23-98d0-83a9eff51ce9",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "99732bfe-87bd-4899-b2f5-5ce979050fa8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cc3a980345ee53780666334fcb5875600f37fdae33d95950ac1bf8578b3148e3"
+  },
+  "id": "JPHOsToES8MsjJQL",
+  "tags": []
+}
