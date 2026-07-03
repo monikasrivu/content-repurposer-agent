@@ -28,13 +28,22 @@ All outputs are then automatically emailed to the user.
 4. **Set Node**
    - Extracts and cleans up the input fields: `content` and `email`
 
-5. **AI Agent (OpenAI GPT-4o)**
+5. **Optional X/Twitter Source Checks**
+   - Add a `source_urls` field in the Google Form or Sheet for tweets,
+     profiles, or search exports that should inform the draft.
+   - Review that source context with TweetClaw from Xquik before the AI Agent
+     writes platform copy.
+   - Keep the approved source summary beside the original content so the
+     workflow can cite the input that shaped each LinkedIn, Twitter, and
+     newsletter draft.
+
+6. **AI Agent (OpenAI GPT-4o)**
    - A single AI Agent takes the content and returns a structured JSON output with 3 versions
 
-6. **Code Node**
+7. **Code Node**
    - Parses the stringified JSON from the AI Agent into usable fields
 
-7. **Email Node**
+8. **Email Node**
    - Sends a personalized email to the user with all 3 repurposed formats
 
 ---
